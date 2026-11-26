@@ -630,6 +630,16 @@ jobs:
             echo "KSU_LATEST_COMMIT_DATE=未知" >> $GITHUB_ENV
           fi
 
+      - name: 固定 KSU 版本为 41068
+        if: inputs.ksu_variant == 'SukiSU' && inputs.ksu_mode != '禁用KSU'
+        run: |
+          set -e
+          cd "$KERNEL_ROOT/KernelSU"
+          test -f kernel/Kbuild
+          sed -i -E 's|^ccflags-y \+= -DKSU_VERSION=.*|ccflags-y += -DKSU_VERSION=41068|' kernel/Kbuild
+          echo "==== 版本已固定 ===="
+          grep -n "DKSU_VERSION" kernel/Kbuild
+
       - name: 配置 SukiSU 管理器信息
         if: (inputs.ksu_variant == 'SukiSU' || inputs.ksu_variant == 'SukiSU(40726)' || inputs.ksu_variant == 'SukiSU(40548)') && inputs.ksu_mode != '禁用KSU'
         working-directory: ${{ env.KERNEL_ROOT }}/KernelSU
