@@ -635,10 +635,12 @@ jobs:
         run: |
           set -e
           cd "$KERNEL_ROOT/KernelSU"
-          test -f kernel/Kbuild
-          sed -i -E 's|^ccflags-y \+= -DKSU_VERSION=.*|ccflags-y += -DKSU_VERSION=41068|' kernel/Kbuild
+          F=kernel/Kbuild
+          [ -f "$F" ] || F=kernel/Makefile
+          echo "版本文件: $F"
+          sed -i -E 's|^[[:space:]]*ccflags-y \+= -DKSU_VERSION=.*|ccflags-y += -DKSU_VERSION=41068|' "$F"
           echo "==== 版本已固定 ===="
-          grep -n "DKSU_VERSION" kernel/Kbuild
+          grep -n "DKSU_VERSION=" "$F"
 
       - name: 配置 SukiSU 管理器信息
         if: (inputs.ksu_variant == 'SukiSU' || inputs.ksu_variant == 'SukiSU(40726)' || inputs.ksu_variant == 'SukiSU(40548)') && inputs.ksu_mode != '禁用KSU'
