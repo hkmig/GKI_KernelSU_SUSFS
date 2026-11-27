@@ -1070,6 +1070,22 @@ jobs:
             disable_config CONFIG_ANDROID_PARANOID_NETWORK
           fi
 
+      - name: 追加容器可选配置（macvlan / IPv6 NAT）
+        if: inputs.droidspaces != 'off'
+        run: |
+          set -e
+          for c in CONFIG_MACVLAN CONFIG_IP6_NF_IPTABLES CONFIG_IP6_NF_FILTER CONFIG_IP6_NF_NAT CONFIG_IP6_NF_TARGET_MASQUERADE; do
+            if grep -q "^${c}=y" "$DEFCONFIG"; then
+              echo "  已启用: $c"
+            else
+              sed -i "s|^# ${c} is not set$|${c}=y|" "$DEFCONFIG"
+              grep -q "^${c}=y" "$DEFCONFIG" || echo "${c}=y" >> "$DEFCONFIG"
+              echo "  已打开: $c"
+            fi
+          done
+          echo "=== 校验 ==="
+          grep -E "^CONFIG_(MACVLAN|IP6_NF_NAT|IP6_NF_TARGET_MASQUERADE)=" "$DEFCONFIG" || true
+
       - name: 注入 NTSync 内核配置
         if: inputs.droidspaces != 'off' && inputs.droidspaces_ntsync
         working-directory: ${{ env.KERNEL_ROOT }}/common
